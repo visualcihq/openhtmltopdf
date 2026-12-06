@@ -128,11 +128,10 @@ public class SimplePainter {
                 
                 debugOnly("painting bg", box);
                 if (box.getLayer() == null) {
-                    // A layer master is painted by paintLayerBackgroundAndBorder.
                     box.paintBoxShadow(c);
-                    box.paintBackground(c);
-                    box.paintBorder(c);
                 }
+                box.paintBackground(c);
+                box.paintBorder(c);
 
                 if (collapsedTableBorders != null && box instanceof TableCellBox) {
                     TableCellBox cell = (TableCellBox) box;
@@ -141,7 +140,9 @@ public class SimplePainter {
                         List<CollapsedBorderSide> borders = collapsedTableBorders.get(cell);
 
                         if (borders != null) {
-                            TableCellBox.paintCollapsedBorders(c, borders);
+                            for (CollapsedBorderSide border : borders) {
+                                border.getCell().paintCollapsedBorder(c, border.getSide());
+                            }
                         }
                     }
                 }

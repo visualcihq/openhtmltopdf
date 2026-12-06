@@ -74,11 +74,10 @@ public class DisplayListPainter {
 				updateTableHeaderFooterPosition(c, box);
 				debugOnly("painting bg", box);
 				if (box.getLayer() == null) {
-					// A layer master is painted by PaintLayerBackgroundAndBorder.
 					box.paintBoxShadow(c);
-					box.paintBackground(c);
-					box.paintBorder(c);
 				}
+				box.paintBackground(c);
+				box.paintBorder(c);
 
 				if (collapsedTableBorders != null && box instanceof TableCellBox) {
 					TableCellBox cell = (TableCellBox) box;
@@ -87,7 +86,9 @@ public class DisplayListPainter {
 						List<CollapsedBorderSide> borders = collapsedTableBorders.get(cell);
 
 						if (borders != null) {
-							TableCellBox.paintCollapsedBorders(c, borders);
+							for (CollapsedBorderSide border : borders) {
+								border.getCell().paintCollapsedBorder(c, border.getSide());
+							}
 						}
 					}
 				}
