@@ -103,6 +103,16 @@ public class VisualTester {
             return false;
         }
 
+        // VisualCI: keep a copy of each PDF (those whose name matches
+        // VISUALCI_ONLY, if that's set) so CI can send them for review
+        String visualciOut = System.getenv("VISUALCI_OUT");
+        String visualciOnly = System.getenv("VISUALCI_ONLY");
+        if (visualciOut != null && (visualciOnly == null || java.util.regex.Pattern.compile(visualciOnly).matcher(resource).find())) {
+            File copy = new File(visualciOut, resource + ".pdf");
+            copy.getParentFile().mkdirs();
+            Files.write(copy.toPath(), actualPdfBytes);
+        }
+
         if (TestcaseRunner.class.getResource(absExpPath) == null) {
             System.err.println("When running test (" + resource + "), nothing to compare against as resource (" + absExpPath + ") does not exist.");
             System.err.println("Writing generated PDF to file instead in output directory (" + this.outputPath +    ")");

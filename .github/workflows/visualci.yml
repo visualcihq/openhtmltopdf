@@ -1,0 +1,40 @@
+# Runs the visual regression tests and sends the PDFs they make to VisualCI,
+# which renders each page, compares it with the approved version and shows
+# what changed for review. This demo sends the colour, transparency and
+# transform tests (VISUALCI_ONLY); leave it out to send them all.
+name: VisualCI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Visual regression tests
+        env:
+          VISUALCI_OUT: ${{ github.workspace }}/visualci-out
+          VISUALCI_ONLY: rgba|transl|transform|color
+        # VisualCI judges the PDFs, so a test that differs from its golden
+        # doesn't stop them being sent
+        run: ./mvnw -B test -pl openhtmltopdf-examples -am -Dtest=VisualRegressionTest -Dsurefire.failIfNoSpecifiedTests=false -Drevision=dev || echo "Some visual tests differ from their goldens"
+      - run: ls visualci-out
+      - uses: DocSpring/visualci/clients/github-action@v0.2.32
+        with:
+          token: ${{ secrets.VISUALCI_TOKEN }}
+          upload: visualci-out
